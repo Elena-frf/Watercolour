@@ -1,0 +1,46 @@
+{
+  "score": 0.0,
+  "available": true,
+  "comparisons": [
+    {
+      "reference": "love_c0072_r1.png",
+      "submission_first": "B",
+      "reference_first": "A",
+      "score": 0.0,
+      "reasons": [
+        "B shows layered, translucent washes with soft, dissolving edges and deliberate composition.",
+        "A shows soft bleeds, layered washes, varied edges, and deliberate composition."
+      ]
+    },
+    {
+      "reference": "love_c0075_r2.png",
+      "submission_first": "B",
+      "reference_first": "A",
+      "score": 0.0,
+      "reasons": [
+        "B shows layered, translucent washes with soft, dissolving edges and deliberate composition.",
+        "A shows soft bleeds, layered washes, varied edges, and deliberate composition; B lacks depth and structure."
+      ]
+    },
+    {
+      "reference": "okay_c0003_r2.png",
+      "submission_first": "B",
+      "reference_first": "A",
+      "score": 0.0,
+      "reasons": [
+        "B shows layered, translucent washes with soft, dissolving edges and deliberate composition, while A lacks structure.",
+        "A shows soft bleeds, layered washes, varied edges, and deliberate composition."
+      ]
+    },
+    {
+      "reference": "okay_c0037_r1.png",
+      "submission_first": "B",
+      "reference_first": "A",
+      "score": 0.0,
+      "reasons": [
+        "B shows layered, translucent washes with soft, dissolving edges and deliberate composition, while A lacks depth and structure.",
+        "A shows layered, translucent washes with soft, dissolving edges and deliberate composition."
+      ]
+    }
+  ]
+}

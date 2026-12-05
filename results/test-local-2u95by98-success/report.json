@@ -1,0 +1,103 @@
+{
+  "status": "complete",
+  "subject": "a peach hibiscus",
+  "seed": 0,
+  "references": 4,
+  "max_new_tokens": 4096,
+  "stage": "reward",
+  "gate": {
+    "passed": true,
+    "violations": [],
+    "source": {
+      "painting_calls": [
+        "circle",
+        "endShape"
+      ],
+      "supporting_calls": [
+        "beginShape",
+        "fill",
+        "fillBleed",
+        "scaleBrushes",
+        "vertex"
+      ],
+      "unknown_calls": [],
+      "bare_primitives": [],
+      "external_access": [],
+      "has_setup": true,
+      "has_draw": true,
+      "webgl": true,
+      "calls_no_loop": true,
+      "writes_text": false,
+      "balanced": true
+    },
+    "render": {
+      "paint_fraction": 0.06558611111111111,
+      "finished": true,
+      "errors": [],
+      "elapsed_ms": 22184
+    },
+    "render_unavailable": false
+  },
+  "judge": {
+    "score": 0.0,
+    "available": true,
+    "comparisons": [
+      {
+        "reference": "love_c0072_r1.png",
+        "submission_first": "B",
+        "reference_first": "A",
+        "score": 0.0,
+        "reasons": [
+          "B shows layered, translucent washes with soft, dissolving edges and deliberate composition.",
+          "A shows soft bleeds, layered washes, varied edges, and deliberate composition."
+        ]
+      },
+      {
+        "reference": "love_c0075_r2.png",
+        "submission_first": "B",
+        "reference_first": "A",
+        "score": 0.0,
+        "reasons": [
+          "B shows layered, translucent washes with soft, dissolving edges and deliberate composition.",
+          "A shows soft bleeds, layered washes, varied edges, and deliberate composition; B lacks depth and structure."
+        ]
+      },
+      {
+        "reference": "okay_c0003_r2.png",
+        "submission_first": "B",
+        "reference_first": "A",
+        "score": 0.0,
+        "reasons": [
+          "B shows layered, translucent washes with soft, dissolving edges and deliberate composition, while A lacks structure.",
+          "A shows soft bleeds, layered washes, varied edges, and deliberate composition."
+        ]
+      },
+      {
+        "reference": "okay_c0037_r1.png",
+        "submission_first": "B",
+        "reference_first": "A",
+        "score": 0.0,
+        "reasons": [
+          "B shows layered, translucent washes with soft, dissolving edges and deliberate composition, while A lacks depth and structure.",
+          "A shows layered, translucent washes with soft, dissolving edges and deliberate composition."
+        ]
+      }
+    ]
+  },
+  "hpsv3": {
+    "mu": 0.21450316905975342,
+    "sigma": -3.7540454864501953,
+    "score": 0.5134032362177162,
+    "available": true
+  },
+  "task_id": "a_peach_hibiscus",
+  "reward": 0.22099465507584118,
+  "components": {
+    "gate": 0.05,
+    "length": 0.016973684210526318,
+    "quality": 0.15402097086531485,
+    "judge": 0.0
+  },
+  "judge_enabled": true,
+  "judge_weight": 0.6
+}

@@ -1,0 +1,187 @@
+Watercolour Run Log
+Updated: 2026-12-05
+
+1. Quick Verification
+
+    cd ~/Watercolour
+    .venv-qwen/bin/python -u envs/watercolour/run_local.py
+
+Inspect the directory identified by the terminal's final Output directory message. A successful run exits with code 0, appends -success to the directory name, and records status=complete in report.json. The expected artifacts are response.txt, painting.png, pairwise.json, hpsv3.json, and report.json. Confirm that rendering completed without errors, all eight pairwise decisions were recorded, and HPSv3 reported available=true.
+
+The pipeline requires .venv-qwen, .venv-hps, Chromium, and locally cached model weights and reference images. It runs offline without starting HTTP services. Run one pipeline instance at a time on the RTX 5090 (32,607 MiB VRAM).
+
+2. Pipeline Stages and Configuration
+
+1) Generate JavaScript with Qwen/Qwen3-4B-Instruct-2507. This matches the training script default. The author's published training command explicitly selects Qwen/Qwen3.5-35B-A3B.
+2) Validate the generated JavaScript and render the validated sketch as a PNG in Chromium.
+3) Compare the PNG with four reference images from HuggingEnvs/watercolour-reference-pool in both presentation orders. The local Qwen/Qwen3-VL-4B-Instruct judge replaces the hosted Qwen/Qwen3-VL-30B-A3B-Instruct in this experiment.
+4) Score the same PNG with MizzenAI/HPSv3, which uses Qwen/Qwen2-VL-7B-Instruct as its base.
+5) Aggregate the validation, length, pairwise, and HPSv3 contributions into a final reward.
+
+run_local.py executes the generation model and both scoring models in separate, sequential subprocesses to limit peak GPU memory usage. Defaults are a peach hibiscus, seed 0, four reference images, and a 4,096-token generation limit.
+
+3. Implementation Changes
+
+- envs/watercolour/run_local.py orchestrates generation, JavaScript extraction and validation, rendering, scoring, and reward aggregation. Each run has a dedicated output directory. The script saves a report if validation or scoring fails.
+- envs/watercolour/core/pairwise_judge.py adds LocalQwen3VLClient. It loads Qwen3-VL from the local cache and serializes inference requests to control peak VRAM. The existing hosted HFVisionClient is still available in the code.
+- envs/watercolour/openenv/watercolour_environment.py selects the local pairwise judge by default. WATERCOLOUR_DISABLE_JUDGE=1 disables pairwise judging. Setting WATERCOLOUR_HPSV3_URL allows quality scoring through the HPSv3 endpoint. The previous hosted judge configuration remains in comments for reference.
+- envs/watercolour/openenv/test_qwen.py provides a standalone generation and rendering check. Following an observed truncation, the generation limit was increased from 2,048 to 4,096 tokens. envs/watercolour/openenv/rollout.py now sends a WatercolourAction and reads observations with model_dump().
+- envs/watercolour/hpsv3/app.py uses a separate temporary image path for each scoring request and removes the image after scoring.
+
+4. Stage-Level Verification and Reproduction
+
+| Stage | Artifacts and verification criteria |
+| --- | --- |
+| Generation | response.txt contains the painter's original response, including the JavaScript sketch when generation succeeds. |
+| Validation and rendering | report.json records gate.passed, gate.render.finished, gate.render.errors, and gate.render.paint_fraction. Open painting.png to inspect the rendered image. |
+| Pairwise | pairwise.json records each reference name, the winner for each presentation order, and the judge's reasons. The default configuration produces four records, each with two decisions. |
+| HPSv3 | hpsv3.json records available, mu, sigma, and score. Check available=true to confirm scoring completed. |
+| Reward | report.json records the final reward and the gate, length, quality, and judge contributions in components. |
+
+To verify generation and rendering independently, start OpenEnv in terminal A and run test_qwen.py in terminal B. The localhost HPSv3 URL avoids the hosted quality fallback. If HPSv3 is stopped, the service may retry quality requests and quality will be unavailable.
+
+    # Terminal A
+    cd ~/Watercolour/envs/watercolour/openenv
+    source ../../../.venv-qwen/bin/activate
+    WATERCOLOUR_DISABLE_JUDGE=1 WATERCOLOUR_HPSV3_URL=http://127.0.0.1:8001 HF_HUB_OFFLINE=1 uvicorn app:app --host 127.0.0.1 --port 8000
+
+    # Terminal B
+    cd ~/Watercolour/envs/watercolour/openenv
+    HF_HUB_OFFLINE=1 ../../../.venv-qwen/bin/python test_qwen.py
+
+The generation test saves qwen_painting.png in the current directory. To render the built-in sketch, run the following rollout from terminal B. To verify local pairwise judging, release GPU memory held by other model processes, restart OpenEnv in terminal A with WATERCOLOUR_DISABLE_JUDGE=0, and run the same rollout.
+
+    ../../../.venv-qwen/bin/python rollout.py http://127.0.0.1:8000
+
+To check HPSv3 independently, stop other GPU model processes and start its service. The first scoring request loads the model, so /health can report loaded=false before any requests.
+
+    cd ~/Watercolour/envs/watercolour/hpsv3
+    source ../../../.venv-hps/bin/activate
+    HF_HUB_OFFLINE=1 uvicorn app:app --host 127.0.0.1 --port 8001
+
+From a separate terminal, submit the PNG from the recorded successful run. Verify that the response includes available=true.
+
+cd ~/Watercolour
+.venv-hps/bin/python - <<'PYCODE'
+import base64
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+png = Path("results/test-local-2u95by98-success/painting.png").read_bytes()
+data = json.dumps({
+    "png_base64": base64.b64encode(png).decode(),
+    "prompt": "a loose watercolour flower",
+}).encode()
+request = Request("http://127.0.0.1:8001/score", data=data,
+                  headers={"Content-Type": "application/json"})
+with urlopen(request, timeout=1800) as response:
+    print(response.read().decode())
+PYCODE
+
+5. Experimental Results and Failure Reproduction
+
+Successful run — results/test-local-2u95by98-success. Rendering finished without JavaScript errors. The judge returned all eight decisions and selected the reference image every time, giving a raw pairwise score of 0. HPSv3 returned available=true and score=0.513403. Final reward was 0.220995.
+
+Controlled failure test — results/test-local-yhh85b79-failed. To reproduce the test, run the following command from the project directory.
+
+    .venv-qwen/bin/python -u envs/watercolour/run_local.py --max-new-tokens 1
+
+The expected outcome is exit code 1, a directory ending in -failed, and status=failed in report.json. The render stage includes code validation. no_sketch_in_response and gate.render=null show that validation stopped the run before browser rendering and scoring. For other failures, inspect stage and error in report.json and the preceding terminal output.
+
+The experiments verified end-to-end execution and the handling of a response with no extractable sketch. Judge accuracy and training outcomes remain untested.
+
+========================================================================
+
+Watercolour 运行记录
+更新：2026-12-05
+
+一、快速验收
+
+    cd ~/Watercolour
+    .venv-qwen/bin/python -u envs/watercolour/run_local.py
+
+根据终端最后一条 Output directory 提示定位本次结果目录。退出码为 0、目录名以 -success 结尾，且 report.json 中 status=complete，即通过流程验收。预期产物包括 response.txt、painting.png、pairwise.json、hpsv3.json 和 report.json。验收时确认渲染无错误、8 次成对评判均有记录，且 HPSv3 返回 available=true。
+
+运行前需准备 .venv-qwen、.venv-hps、Chromium，以及本地缓存的模型权重和参考图。流程离线执行，无需启动 HTTP 服务。在 RTX 5090（32,607 MiB 显存）上，每次运行一个流程实例。
+
+二、流程阶段与模型配置
+
+1）使用 Qwen/Qwen3-4B-Instruct-2507 生成 JavaScript 绘画代码。该型号与训练脚本的默认值一致。作者公开的训练命令显式指定 Qwen/Qwen3.5-35B-A3B。
+2）对生成代码执行基础检查，并使用 Chromium 将通过检查的绘画代码渲染为 PNG。
+3）用本地 Qwen/Qwen3-VL-4B-Instruct 将生成图与 HuggingEnvs/watercolour-reference-pool 的 4 张参考图按两种呈现顺序分别进行成对评判。本地实验用该模型替代原项目通过外部服务调用的 Qwen/Qwen3-VL-30B-A3B-Instruct。
+4）用 MizzenAI/HPSv3 给同一张生成图评分，其基础模型为 Qwen/Qwen2-VL-7B-Instruct。
+5）汇总代码检查、长度、成对比较和 HPSv3 分项，得到最终奖励。
+
+run_local.py 将生成模型和两个评分模型安排在独立子进程中顺序执行，以控制单卡的峰值显存占用。默认主题为 a peach hibiscus，种子为 0，使用 4 张参考图，生成上限为 4096 tokens。
+
+三、改动
+
+- envs/watercolour/run_local.py 是端到端流程入口，负责生成、代码提取与检查、渲染、评分和奖励汇总。每次运行使用独立的结果目录，代码检查或评分失败时仍会保存运行报告。
+- envs/watercolour/core/pairwise_judge.py 新增 LocalQwen3VLClient，从缓存加载 Qwen3-VL，并串行处理推理请求以控制峰值显存。原有的远程 HFVisionClient 仍保留在代码中。
+- envs/watercolour/openenv/watercolour_environment.py 默认使用本地成对评委。WATERCOLOUR_DISABLE_JUDGE=1 可以关闭成对评判，WATERCOLOUR_HPSV3_URL 可以指定 HPSv3 质量评分端点。旧的远程评委配置以注释形式保留，便于对照。
+- envs/watercolour/openenv/test_qwen.py 提供独立的生成与渲染测试。为减少输出截断，生成上限由 2048 tokens 提高至 4096 tokens。envs/watercolour/openenv/rollout.py 改用 WatercolourAction 提交绘画代码，通过 model_dump() 读取 observation。
+- envs/watercolour/hpsv3/app.py 为每次评分请求使用独立临时图片路径，评分结束后自动清理。
+
+四、分阶段验证与独立复现
+
+| 阶段 | 产物与验证要点 |
+| --- | --- |
+| 生成 | 检查 response.txt 中的模型原始回复，确认包含可提取的 JavaScript 绘画代码。 |
+| 检查与渲染 | 在 report.json 查看 gate.passed、gate.render.finished、gate.render.errors 和 gate.render.paint_fraction。通过 painting.png 核对渲染结果。 |
+| 成对比较 | pairwise.json 记录参考图名称、两种呈现顺序各自的胜出图像和判定理由。默认应有 4 条参考图记录，每条有 2 次判定。 |
+| HPSv3 | hpsv3.json 记录 available、mu、sigma 和 score。通过 available=true 确认评分完成。 |
+| 奖励 | report.json 记录最终 reward，以及 components 中的 gate、length、quality、judge 四项贡献。 |
+
+为独立验证生成与渲染，在终端 A 启动 OpenEnv，在终端 B 运行 test_qwen.py。将 HPSv3 地址设置为本机端点，以避免回退至在线质量评分。若本机 HPSv3 服务尚未启动，评分请求可能重试，质量评分不可用。
+
+    # Terminal A
+    cd ~/Watercolour/envs/watercolour/openenv
+    source ../../../.venv-qwen/bin/activate
+    WATERCOLOUR_DISABLE_JUDGE=1 WATERCOLOUR_HPSV3_URL=http://127.0.0.1:8001 HF_HUB_OFFLINE=1 uvicorn app:app --host 127.0.0.1 --port 8000
+
+    # Terminal B
+    cd ~/Watercolour/envs/watercolour/openenv
+    HF_HUB_OFFLINE=1 ../../../.venv-qwen/bin/python test_qwen.py
+
+生成测试将 qwen_painting.png 保存在当前目录。若需渲染项目自带的绘画示例，在终端 B 执行以下 rollout.py 命令。若需验证本地成对评判，先释放其他模型占用的显存，再将终端 A 的 WATERCOLOUR_DISABLE_JUDGE 设为 0 并重启服务，随后执行相同的 rollout.py 命令。
+
+    ../../../.venv-qwen/bin/python rollout.py http://127.0.0.1:8000
+
+单独检查 HPSv3 时，先停止其他占用 GPU 的模型，再启动服务。模型在第一次收到评分请求时加载，请求前 /health 返回 loaded=false 属于正常情况。
+
+    cd ~/Watercolour/envs/watercolour/hpsv3
+    source ../../../.venv-hps/bin/activate
+    HF_HUB_OFFLINE=1 uvicorn app:app --host 127.0.0.1 --port 8001
+
+在另一终端向本地评分端点提交已记录的成功样例 PNG，并检查响应是否包含 available=true。
+
+cd ~/Watercolour
+.venv-hps/bin/python - <<'PYCODE'
+import base64
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+png = Path("results/test-local-2u95by98-success/painting.png").read_bytes()
+data = json.dumps({
+    "png_base64": base64.b64encode(png).decode(),
+    "prompt": "a loose watercolour flower",
+}).encode()
+request = Request("http://127.0.0.1:8001/score", data=data,
+                  headers={"Content-Type": "application/json"})
+with urlopen(request, timeout=1800) as response:
+    print(response.read().decode())
+PYCODE
+
+五、实验结果与失败场景复现
+
+成功样例位于 results/test-local-2u95by98-success。渲染完成且无 JavaScript 错误。8 次成对评判均选择参考图，原始成对评判得分为 0。HPSv3 返回 available=true，得分为 0.513403，最终奖励为 0.220995。
+
+受控失败测试记录位于 results/test-local-yhh85b79-failed。在项目目录执行以下命令可复现该场景。
+
+    .venv-qwen/bin/python -u envs/watercolour/run_local.py --max-new-tokens 1
+
+预期退出码为 1，目录名以 -failed 结尾，report.json 中 status=failed。render 阶段包含代码检查。no_sketch_in_response 和 gate.render=null 表示流程在浏览器渲染和评分前就已停止。遇到其他失败时，查看 report.json 的 stage、error 以及此前的终端输出。
+
+实验验证了完整流程的执行，以及模型回复缺少可提取绘画代码时的失败处理。视觉评委的准确率和训练效果仍待验证。

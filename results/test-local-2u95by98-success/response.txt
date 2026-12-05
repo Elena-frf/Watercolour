@@ -1,0 +1,134 @@
+```javascript
+async function setup() {
+  createCanvas(600, 600, WEBGL);
+  brush.scaleBrushes(3);
+  angleMode(DEGREES);
+  noLoop();
+}
+
+function draw() {
+  translate(-width / 2, -height / 2);
+  background("#f8f0e5"); // pale cream off-white ground
+  
+  // Center of the canvas
+  const centerX = 300;
+  const centerY = 300;
+  
+  // Petal layering: five broad petals, each painted in three passes
+  const petalRadius = 220;
+  const innerPetalRadius = 180;
+  const centerPetalRadius = 80;
+  
+  // First pass: outer petal outline (light pink, slightly transparent)
+  brush.fill("#ff9999", 180);
+  brush.fillBleed(0.25);
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 72;
+    const petalStart = centerX + petalRadius * cos(angle);
+    const petalEnd = centerX + petalRadius * cos(angle + 90);
+    const petalY = centerY + petalRadius * sin(angle);
+    
+    brush.beginShape();
+    brush.vertex(petalStart, petalY);
+    brush.vertex(petalStart + 60, petalY + 40);
+    brush.vertex(petalStart + 100, petalY + 80);
+    brush.vertex(petalStart + 100, petalY + 120);
+    brush.vertex(petalStart + 60, petalY + 160);
+    brush.vertex(petalStart, petalY + 120);
+    brush.vertex(petalStart - 60, petalY + 80);
+    brush.vertex(petalStart - 100, petalY + 40);
+    brush.vertex(petalStart - 100, petalY);
+    brush.endShape(true);
+  }
+  
+  // Second pass: inner petal (coral, slightly more opaque)
+  brush.fill("#ff6b6b", 200);
+  brush.fillBleed(0.28);
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 72;
+    const petalStart = centerX + innerPetalRadius * cos(angle);
+    const petalEnd = centerX + innerPetalRadius * cos(angle + 90);
+    const petalY = centerY + innerPetalRadius * sin(angle);
+    
+    brush.beginShape();
+    brush.vertex(petalStart, petalY);
+    brush.vertex(petalStart + 40, petalY + 30);
+    brush.vertex(petalStart + 70, petalY + 60);
+    brush.vertex(petalStart + 70, petalY + 90);
+    brush.vertex(petalStart + 40, petalY + 120);
+    brush.vertex(petalStart, petalY + 90);
+    brush.vertex(petalStart - 40, petalY + 60);
+    brush.vertex(petalStart - 70, petalY + 30);
+    brush.vertex(petalStart - 70, petalY);
+    brush.endShape(true);
+  }
+  
+  // Third pass: center dark petal (magenta, dark, concentrated)
+  brush.fill("#d63031", 220);
+  brush.fillBleed(0.3);
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 72;
+    const petalStart = centerX + centerPetalRadius * cos(angle);
+    const petalEnd = centerX + centerPetalRadius * cos(angle + 90);
+    const petalY = centerY + centerPetalRadius * sin(angle);
+    
+    brush.beginShape();
+    brush.vertex(petalStart, petalY);
+    brush.vertex(petalStart + 20, petalY + 15);
+    brush.vertex(petalStart + 30, petalY + 30);
+    brush.vertex(petalStart + 30, petalY + 45);
+    brush.vertex(petalStart + 20, petalY + 60);
+    brush.vertex(petalStart, petalY + 45);
+    brush.vertex(petalStart - 20, petalY + 30);
+    brush.vertex(petalStart - 30, petalY + 15);
+    brush.vertex(petalStart - 30, petalY);
+    brush.endShape(true);
+  }
+  
+  // Leaves: three broad, loose green leaves in a fan shape
+  brush.fill("#4caf50", 190);
+  brush.fillBleed(0.22);
+  
+  // Left leaf
+  brush.beginShape();
+  brush.vertex(centerX - 120, centerY - 100);
+  brush.vertex(centerX - 140, centerY - 130);
+  brush.vertex(centerX - 110, centerY - 160);
+  brush.vertex(centerX - 90, centerY - 140);
+  brush.vertex(centerX - 120, centerY - 100);
+  brush.endShape(true);
+  
+  // Right leaf
+  brush.beginShape();
+  brush.vertex(centerX + 120, centerY - 100);
+  brush.vertex(centerX + 140, centerY - 130);
+  brush.vertex(centerX + 110, centerY - 160);
+  brush.vertex(centerX + 90, centerY - 140);
+  brush.vertex(centerX + 120, centerY - 100);
+  brush.endShape(true);
+  
+  // Bottom leaf
+  brush.beginShape();
+  brush.vertex(centerX - 80, centerY + 80);
+  brush.vertex(centerX - 100, centerY + 120);
+  brush.vertex(centerX - 60, centerY + 150);
+  brush.vertex(centerX + 10, centerY + 120);
+  brush.vertex(centerX - 80, centerY + 80);
+  brush.endShape(true);
+  
+  // Stem: long narrow, dark green, slightly textured
+  brush.fill("#2e7d32", 180);
+  brush.fillBleed(0.15);
+  brush.beginShape();
+  brush.vertex(centerX - 20, centerY - 100);
+  brush.vertex(centerX - 10, centerY - 120);
+  brush.vertex(centerX + 10, centerY - 120);
+  brush.vertex(centerX + 20, centerY - 100);
+  brush.endShape(true);
+  
+  // Add a small dark center point for depth
+  brush.fill("#3d1b00", 200);
+  brush.fillBleed(0.2);
+  brush.circle(centerX, centerY, 10);
+}
+```

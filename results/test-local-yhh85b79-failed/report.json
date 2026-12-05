@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "subject": "a peach hibiscus",
+  "seed": 0,
+  "references": 4,
+  "max_new_tokens": 1,
+  "stage": "render",
+  "gate": {
+    "passed": false,
+    "violations": [
+      "no_sketch_in_response"
+    ],
+    "source": null,
+    "render": null,
+    "render_unavailable": false
+  },
+  "error": "RuntimeError: Code validation or rendering failed. See the gate field in report.json."
+}
