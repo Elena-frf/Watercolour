@@ -34,7 +34,7 @@
       "paint_fraction": 0.06558611111111111,
       "finished": true,
       "errors": [],
-      "elapsed_ms": 22184
+      "elapsed_ms": 21896
     },
     "render_unavailable": false
   },
@@ -58,8 +58,8 @@
         "reference_first": "A",
         "score": 0.0,
         "reasons": [
-          "B shows layered, translucent washes with soft, dissolving edges and deliberate composition.",
-          "A shows soft bleeds, layered washes, varied edges, and deliberate composition; B lacks depth and structure."
+          "B shows layered, translucent washes with soft, dissolving edges and deliberate composition, while A lacks cohesion.",
+          "A shows soft bleeds, layered washes, varied edges, and deliberate composition."
         ]
       },
       {
@@ -85,17 +85,17 @@
     ]
   },
   "hpsv3": {
-    "mu": 0.21450316905975342,
-    "sigma": -3.7540454864501953,
-    "score": 0.5134032362177162,
+    "mu": 0.43971914052963257,
+    "sigma": -3.7621850967407227,
+    "score": 0.5274548035870364,
     "available": true
   },
   "task_id": "a_peach_hibiscus",
-  "reward": 0.22099465507584118,
+  "reward": 0.22521012528663725,
   "components": {
     "gate": 0.05,
     "length": 0.016973684210526318,
-    "quality": 0.15402097086531485,
+    "quality": 0.15823644107611093,
     "judge": 0.0
   },
   "judge_enabled": true,

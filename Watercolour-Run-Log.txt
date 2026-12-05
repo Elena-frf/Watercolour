@@ -1,5 +1,7 @@
 Watercolour Run Log
 Updated: 2026-12-05
+Local project: /home/paint/Watercolour
+GitHub repository (private): https://github.com/Elena-frf/Watercolour
 
 1. Quick Verification
 
@@ -8,7 +10,7 @@ Updated: 2026-12-05
 
 Inspect the directory identified by the terminal's final Output directory message. A successful run exits with code 0, appends -success to the directory name, and records status=complete in report.json. The expected artifacts are response.txt, painting.png, pairwise.json, hpsv3.json, and report.json. Confirm that rendering completed without errors, all eight pairwise decisions were recorded, and HPSv3 reported available=true.
 
-The pipeline requires .venv-qwen, .venv-hps, Chromium, and locally cached model weights and reference images. It runs offline without starting HTTP services. Run one pipeline instance at a time on the RTX 5090 (32,607 MiB VRAM).
+The pipeline requires .venv-qwen, .venv-hps, Chromium, and locally cached model weights and reference images. The script enables offline mode automatically and runs without starting HTTP services. Run one pipeline instance at a time on the RTX 5090 (32,607 MiB VRAM).
 
 2. Pipeline Stages and Configuration
 
@@ -68,7 +70,7 @@ import json
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-png = Path("results/test-local-2u95by98-success/painting.png").read_bytes()
+png = Path("results/test-local-v61e_xjp-success/painting.png").read_bytes()
 data = json.dumps({
     "png_base64": base64.b64encode(png).decode(),
     "prompt": "a loose watercolour flower",
@@ -81,7 +83,7 @@ PYCODE
 
 5. Experimental Results and Failure Reproduction
 
-Successful run — results/test-local-2u95by98-success. Rendering finished without JavaScript errors. The judge returned all eight decisions and selected the reference image every time, giving a raw pairwise score of 0. HPSv3 returned available=true and score=0.513403. Final reward was 0.220995.
+Successful run — results/test-local-v61e_xjp-success. Rendering finished without JavaScript errors. The judge returned all eight decisions, with a raw pairwise score of 0. HPSv3 returned available=true and score=0.527455. Final reward was 0.225210.
 
 Controlled failure test — results/test-local-yhh85b79-failed. To reproduce the test, run the following command from the project directory.
 
@@ -95,6 +97,8 @@ The experiments verified end-to-end execution and the handling of a response wit
 
 Watercolour 运行记录
 更新：2026-12-05
+本地项目：/home/paint/Watercolour
+GitHub 私有仓库：https://github.com/Elena-frf/Watercolour
 
 一、快速验收
 
@@ -103,7 +107,7 @@ Watercolour 运行记录
 
 根据终端最后一条 Output directory 提示定位本次结果目录。退出码为 0、目录名以 -success 结尾，且 report.json 中 status=complete，即通过流程验收。预期产物包括 response.txt、painting.png、pairwise.json、hpsv3.json 和 report.json。验收时确认渲染无错误、8 次成对评判均有记录，且 HPSv3 返回 available=true。
 
-运行前需准备 .venv-qwen、.venv-hps、Chromium，以及本地缓存的模型权重和参考图。流程离线执行，无需启动 HTTP 服务。在 RTX 5090（32,607 MiB 显存）上，每次运行一个流程实例。
+运行前需准备 .venv-qwen、.venv-hps、Chromium，以及本地缓存的模型权重和参考图。脚本会自动启用离线模式，无需启动 HTTP 服务。在 RTX 5090（32,607 MiB 显存）上，每次运行一个流程实例。
 
 二、流程阶段与模型配置
 
@@ -163,7 +167,7 @@ import json
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-png = Path("results/test-local-2u95by98-success/painting.png").read_bytes()
+png = Path("results/test-local-v61e_xjp-success/painting.png").read_bytes()
 data = json.dumps({
     "png_base64": base64.b64encode(png).decode(),
     "prompt": "a loose watercolour flower",
@@ -176,7 +180,7 @@ PYCODE
 
 五、实验结果与失败场景复现
 
-成功样例位于 results/test-local-2u95by98-success。渲染完成且无 JavaScript 错误。8 次成对评判均选择参考图，原始成对评判得分为 0。HPSv3 返回 available=true，得分为 0.513403，最终奖励为 0.220995。
+成功样例位于 results/test-local-v61e_xjp-success。渲染完成且无 JavaScript 错误。8 次成对评判均有记录，原始成对评判得分为 0。HPSv3 返回 available=true，得分为 0.527455，最终奖励为 0.225210。
 
 受控失败测试记录位于 results/test-local-yhh85b79-failed。在项目目录执行以下命令可复现该场景。
 

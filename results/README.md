@@ -4,7 +4,7 @@ Curves as data, not as a screenshot of a dashboard.
 
 ## Local inference tests
 
-- [Successful run](test-local-2u95by98-success/report.json) completed generation, rendering, both scores, and reward calculation.
+- [Successful run](test-local-v61e_xjp-success/report.json) completed generation, rendering, both scores, and reward calculation.
 - [Controlled failure](test-local-yhh85b79-failed/report.json) verified that a truncated response stops before scoring.
 
 ## Why the numbers live here
