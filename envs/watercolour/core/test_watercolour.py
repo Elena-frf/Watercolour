@@ -28,6 +28,7 @@ for _p in (_OPENENV, _ENV_ROOT):
         sys.path.insert(0, _p)
 
 pytest.importorskip("playwright", reason="playwright is not installed")
+from playwright.sync_api import sync_playwright
 
 from models import WatercolourAction
 from core.gate import MIN_PAINT_FRACTION, run_gate
@@ -866,9 +867,11 @@ class TestReward:
         assert rubric(None, Observation()) == 0.0
 
 
+with sync_playwright() as playwright:
+    chromium_installed = pathlib.Path(playwright.chromium.executable_path).is_file()
+
 browser = pytest.mark.skipif(
-    not list((pathlib.Path.home() / "Library/Caches/ms-playwright").glob("chromium*"))
-    and not list(pathlib.Path("/ms-playwright").glob("chromium*")),
+    not chromium_installed,
     reason="no Chromium build for Playwright",
 )
 
