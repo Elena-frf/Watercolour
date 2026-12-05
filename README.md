@@ -17,7 +17,19 @@ The full story, from the reward design to what the three runs actually learned, 
 in the blog post: [Training a coding model to paint watercolours with TRL and
 OpenEnv](https://huggingface.co/blog/train-to-paint-with-code).
 
-This standalone repository was migrated from [FineEnvs-watercolour](https://github.com/Elena-frf/FineEnvs-watercolour/tree/756df90fed5fd6e8d6a6f31c834bc54549a1d82b/02-watercolour).
+## Upstream attribution and license
+
+This project is based on the original Watercolour environment in **FineEnvs**
+by Adithya S. K. (Adithya S. Kolavi) and the FineEnvs contributors.
+[Original Watercolour project](https://github.com/adithya-s-k/FineEnvs/tree/main/02-watercolour) ·
+[Upstream snapshot used for this migration](https://github.com/adithya-s-k/FineEnvs/tree/fee6f71a70d0df315c2e2712859eb15689968b3a/02-watercolour)
+
+Elena-frf added the local offline inference and verification workflow,
+documented the local runs, and reorganized the project as a standalone repository.
+[Previous repository snapshot](https://github.com/Elena-frf/FineEnvs-watercolour/tree/756df90fed5fd6e8d6a6f31c834bc54549a1d82b/02-watercolour)
+
+The upstream repository's Apache 2.0 license text is included in [LICENSE](LICENSE).
+Individual source files and bundled libraries retain their existing license notices.
 
 ## Local quick start
 
